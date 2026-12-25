@@ -1,0 +1,196 @@
+---
+import { getCollection, render } from 'astro:content';
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import LikeButton from '../../components/react/LikeButton.jsx';
+
+export const getStaticPaths = async () => {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+};
+
+const { post } = Astro.props;
+const { id, data, body } = post; //  'id', 'data','body' created automatically by astro content collection, data contains frontmatter, body contains markdown content
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  author,
+  category,
+  tags,
+  cover,
+  coverAlt,
+  lang,
+  readingTime,
+} = data;
+
+const { BASE_URL: rawBaseUrl = '/', PUBLIC_API_URL: rawApiUrl = '' } =
+  import.meta.env;
+
+const baseUrl = rawBaseUrl.endsWith('/') ? rawBaseUrl : `${rawBaseUrl}/`;
+const apiUrl = rawApiUrl.trim().replace(/\/+$/, '');
+
+const { Content } = await render(post);
+
+const allPosts = await getCollection(
+  'blog',
+  ({ data: itemData }) => !itemData.draft,
+);
+
+const relatedPosts = allPosts
+  .filter(
+    (item) =>
+      item.id !== id &&
+      (item.data.category === category ||
+        item.data.tags.some((tag) => tags.includes(tag))),
+  )
+  .slice(0, 2);
+
+const wordCount = body?.trim() ? body.trim().split(/\s+/).length : 0;
+const minutes = readingTime ?? Math.max(1, Math.ceil(wordCount / 220));
+
+const canonicalUrl = new URL(
+  `${baseUrl}blog/${id}/`,
+  Astro.site ?? 'https://riajhasan25.github.io',
+).toString();
+
+const coverUrl = cover.startsWith('http')
+  ? cover
+  : `${baseUrl}${cover.replace(/^\/+/, '')}`;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  ...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
+  author: {
+    '@type': 'Person',
+    name: author,
+  },
+  mainEntityOfPage: canonicalUrl,
+  image: new URL(
+    coverUrl,
+    Astro.site ?? 'https://riajhasan25.github.io',
+  ).toString(),
+};
+---
+
+<BlogLayout
+  title={title}
+  description={description}
+  pubDate={pubDate}
+  category={category}
+>
+  <Fragment slot='head'>
+    <meta property='article:published_time' content={pubDate.toISOString()} />
+    {updatedDate && (
+      <meta
+        property='article:modified_time'
+        content={updatedDate.toISOString()}
+      />
+    )}
+    <meta property='article:author' content={author} />
+    <script
+      type='application/ld+json'
+      set:html={JSON.stringify(articleSchema)}
+    />
+  </Fragment>
+
+  <div class='mb-8 flex flex-wrap items-center justify-between gap-4 text-sm text-stone-500'>
+    <span>
+      {minutes} min read · {lang === 'bn' ? 'বাংলা' : 'English'}
+      {id}
+    </span>
+
+    <div class='flex items-center gap-3'>
+      <LikeButton client:load slug={id} apiUrl={apiUrl} />
+      <button
+        type='button'
+        id='share-button'
+        class='rounded-full border border-stone-300 px-4 py-2 font-semibold transition hover:border-emerald-700 hover:text-emerald-800'
+      >
+        Share ↗
+      </button>
+    </div>
+  </div>
+
+  <img
+    src={coverUrl}
+    alt={coverAlt}
+    width='1200'
+    height='675'
+    fetchpriority='high'
+    class='mb-10 aspect-[16/9] w-full rounded-2xl object-cover'
+  />
+
+  <Content />
+
+  {tags.length > 0 && (
+    <div class='mt-12 flex flex-wrap gap-2'>
+      {tags.map((tag) => (
+        <span class='rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600'>
+          #{tag}
+        </span>
+      ))}
+    </div>
+  )}
+
+  <div class='mt-12 rounded-2xl bg-[#e9f0e9] p-6'>
+    <p class='font-bold text-stone-900'>Written by {author}</p>
+    <p class='mt-2 text-sm leading-6 text-stone-600'>
+      Writing practical notes on backend engineering, system design, AI, C++,
+      and problem solving—from quick tricks to production architecture.
+    </p>
+  </div>
+
+  {relatedPosts.length > 0 && (
+    <section class='mt-16 border-t border-stone-200 pt-10'>
+      <h2 class='text-2xl font-black tracking-tight'>Keep reading</h2>
+      <div class='mt-5 grid gap-4 sm:grid-cols-2'>
+        {relatedPosts.map((item) => (
+          <a
+            href={`${baseUrl}blog/${item.id}/`}
+            class='rounded-xl border border-stone-200 bg-white p-5 transition hover:border-emerald-700'
+          >
+            <span class='text-xs font-bold uppercase tracking-wider text-emerald-800'>
+              {item.data.category}
+            </span>
+            <h3 class='mt-2 font-bold text-stone-900'>{item.data.title}</h3>
+            <p class='mt-2 text-sm leading-6 text-stone-500'>
+              {item.data.description}
+            </p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BlogLayout>
+
+<script>
+  const shareButton = document.querySelector('#share-button');
+
+  shareButton?.addEventListener('click', async () => {
+    const shareData = { title: document.title, url: window.location.href };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.url);
+        const originalText = shareButton.textContent;
+        shareButton.textContent = 'Copied ✓';
+        setTimeout(() => {
+          shareButton.textContent = originalText;
+        }, 1800);
+      }
+    } catch {
+      /* User cancelled the native share sheet. */
+    }
+  });
+</script>

@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, skills } from '../data/site.js';
+import readingDesk from '../assets/reading-desk.svg';
+---
+
+<BaseLayout
+  title='About'
+  description='About Riaj Hasan Pranto: background, interests, skills and development journey.'
+>
+  <Fragment slot='head'>
+    <script
+      type='application/ld+json'
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: 'Riaj Hasan Pranto',
+        jobTitle: 'Software Engineer · Full-Stack Developer',
+        url: import.meta.env.PUBLIC_SITE_URL,
+        sameAs: ['https://github.com/riajhasan25'],
+      })}
+    />
+  </Fragment>
+  <section class='mx-auto max-w-4xl px-5 py-16 sm:py-24'>
+    <p class='text-xs font-bold uppercase tracking-[.18em] text-emerald-800'>
+      A bit about the author
+    </p>
+    <h1 class='mt-3 text-5xl font-black tracking-tighter'>Hello, I'm Riaj.</h1>
+    <img
+      src={readingDesk.src}
+      alt='Illustration of a tidy reading and writing desk'
+      width='900'
+      height='600'
+      class='mt-8 w-full rounded-2xl'
+    />
+    <p class='mt-7 max-w-3xl text-xl leading-9 text-stone-600'>
+      I'm a software engineer and full-stack developer who enjoys understanding
+      systems from the browser to the database. This site is my public notebook:
+      a place to document what I learn, explain ideas clearly and share projects
+      built along the way.
+    </p>
+    <div class='mt-16 grid gap-12 md:grid-cols-2'>
+      <section>
+        <h2 class='text-2xl font-black'>What I care about</h2>
+        <p class='mt-4 leading-8 text-stone-600'>
+          Good software is more than code that works. I care about clear
+          architecture, accessible interfaces, useful performance, maintainable
+          APIs and the small details that make products feel thoughtful.
+        </p>
+      </section>
+      <section>
+        <h2 class='text-2xl font-black'>Tools & technologies</h2>
+        <div class='mt-5 flex flex-wrap gap-2'>
+          {skills.map((skill) => (
+            <span class='rounded-full border border-stone-300 bg-white px-4 py-2 text-sm text-stone-700'>
+              {skill}
+            </span>
+          ))}
+        </div>
+      </section>
+    </div>
+    <section class='mt-16'>
+      <h2 class='text-2xl font-black'>Learning timeline</h2>
+      <ol class='mt-6 space-y-6 border-l border-emerald-200 pl-6'>
+        <li>
+          <p class='text-xs font-bold uppercase tracking-wider text-emerald-800'>
+            Foundations
+          </p>
+          <h3 class='mt-1 font-bold'>Computer science & problem solving</h3>
+          <p class='mt-1 text-sm leading-6 text-stone-600'>
+            Building programming fundamentals, data structures and an analytical
+            approach to solving problems.
+          </p>
+        </li>
+        <li>
+          <p class='text-xs font-bold uppercase tracking-wider text-emerald-800'>
+            Frontend
+          </p>
+          <h3 class='mt-1 font-bold'>JavaScript, React & modern UI</h3>
+          <p class='mt-1 text-sm leading-6 text-stone-600'>
+            Learning component design, state management, reusable patterns and
+            accessible interfaces.
+          </p>
+        </li>
+        <li>
+          <p class='text-xs font-bold uppercase tracking-wider text-emerald-800'>
+            Full-stack
+          </p>
+          <h3 class='mt-1 font-bold'>Node.js, Express & MongoDB</h3>
+          <p class='mt-1 text-sm leading-6 text-stone-600'>
+            Designing REST APIs, data models and end-to-end application
+            workflows.
+          </p>
+        </li>
+        <li>
+          <p class='text-xs font-bold uppercase tracking-wider text-emerald-800'>
+            Now
+          </p>
+          <h3 class='mt-1 font-bold'>Astro, performance & publishing</h3>
+          <p class='mt-1 text-sm leading-6 text-stone-600'>
+            Building fast content-focused sites and sharing the lessons in
+            public.
+          </p>
+        </li>
+      </ol>
+    </section>
+  </section>
+</BaseLayout>

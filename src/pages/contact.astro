@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/react/ContactForm.jsx';
+---
+
+<BaseLayout
+  title='Contact'
+  description='Get in touch with Riaj Hasan Pranto about collaboration, writing or development.'
+>
+  <section class='mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-[.8fr_1.2fr] md:py-24'>
+    <div>
+      <p class='text-xs font-bold uppercase tracking-[.18em] text-emerald-800'>
+        Say hello
+      </p>
+      <h1 class='mt-3 text-5xl font-black tracking-tight'>Let's talk.</h1>
+      <p class='mt-6 leading-8 text-stone-600'>
+        Have a thoughtful question, a project idea or a correction to an
+        article? Send a message. I appreciate clear context and kind feedback.
+      </p>
+      <p class='mt-8 text-sm text-stone-500'>
+        You can also connect through GitHub or LinkedIn.
+      </p>
+    </div>
+    <div class='rounded-3xl border border-stone-200 bg-white p-7 sm:p-9'>
+      <ContactForm client:load apiUrl={import.meta.env.PUBLIC_API_URL ?? ''} />
+    </div>
+  </section>
+</BaseLayout>

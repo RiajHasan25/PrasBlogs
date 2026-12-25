@@ -1,0 +1,40 @@
+---
+title: "Astro Islands: Ship Less JavaScript, Keep the Experience"
+description: "Understand Astro's islands architecture, hydration directives, and how to choose the smallest interactive boundary for a content-focused website."
+pubDate: 2026-10-18
+author: "Riaj Hasan Pranto"
+category: "Astro"
+tags: [Astro, JavaScript, Performance, Islands]
+featured: true
+cover: "/images/astro-islands.svg"
+coverAlt: "Geometric illustration representing islands architecture"
+lang: "en"
+---
+
+A blog does not need to behave like a dashboard. Most of its value is readable content: headings, paragraphs, images, links and code. Turning every part of that page into a client-rendered application adds work that the reader never asked the browser to do.
+
+Astro starts from a different assumption: render the page as HTML, then add JavaScript only where interaction earns its place. This is the idea behind **islands architecture**.
+
+## A page can be mostly HTML
+
+Imagine an article page with a navigation bar, a table of contents, the article body, and a Like button. The navigation and article can be delivered as HTML. The Like button is the island: a small interactive component hydrated in the browser.
+
+That boundary matters. It keeps the reading experience useful before JavaScript runs and reduces the amount of code the browser must download, parse and execute.
+
+## Pick a hydration strategy intentionally
+
+`client:load` hydrates an island as soon as possible. It is appropriate for a control that must be immediately interactive. `client:visible` waits until the component approaches the viewport, which is useful for lower-page widgets. `client:idle` waits until the browser has spare time and suits non-urgent enhancements.
+
+These directives are not performance decorations. Choose them based on when the reader needs the interaction. A search box at the top of a page may deserve immediate hydration; a recommendation widget near the footer usually does not.
+
+## Keep the boundary small
+
+A useful rule is to keep static presentation in `.astro` components and reserve React for stateful behavior. A BlogCard that only displays a title and excerpt does not need React. A search interface with controlled input state is a reasonable React island.
+
+This does not mean JavaScript is bad. It means JavaScript should have a clear job. Good performance comes from making the browser do less unnecessary work while preserving the interactions people actually need.
+
+## A practical review
+
+Before adding a client directive, ask: can HTML solve this? Does the user need the interaction immediately? Can multiple related controls share one island? Is the component below the fold? These questions turn performance from a last-minute optimization into an architectural habit.
+
+Astro's strength is not that it removes interactivity. It lets you add interactivity without making the entire page pay for it.

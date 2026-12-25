@@ -1,0 +1,109 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site.js';
+
+const {
+  title = site.name,
+  description = site.description,
+  image = '/images/og-default.svg',
+  canonical,
+  noindex = false,
+} = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL;
+const siteUrl = `${import.meta.env.PUBLIC_SITE_URL.replace(/\/$/, '')}/`;
+const fallbackSite = Astro.site ?? 'https://riajhasan25.github.io';
+
+const pageTitle = title === site.name ? title : `${title} | ${site.name}`;
+const robotsContent = noindex ? 'noindex,nofollow' : 'index,follow';
+
+const canonicalUrl =
+  canonical ??
+  new URL(Astro.url.pathname.replace(/^\//, ''), siteUrl).toString();
+
+const imageUrl = new URL(
+  image.startsWith('http') ? image : `${baseUrl}${image.replace(/^\//, '')}`,
+  fallbackSite,
+).toString();
+---
+
+<!doctype html>
+<html lang='en'>
+  <head>
+    <!-- Core & Document Metadata -->
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta name='generator' content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name='description' content={description} />
+    <meta name='robots' content={robotsContent} />
+    <meta name='theme-color' content='#f8f8f5' />
+    <link rel='canonical' href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property='og:type' content='website' />
+    <meta property='og:site_name' content={site.name} />
+    <meta property='og:title' content={pageTitle} />
+    <meta property='og:description' content={description} />
+    <meta property='og:url' content={canonicalUrl} />
+    <meta property='og:image' content={imageUrl} />
+
+    <!-- Twitter Card -->
+    <meta name='twitter:card' content='summary_large_image' />
+    <meta name='twitter:title' content={pageTitle} />
+    <meta name='twitter:description' content={description} />
+    <meta name='twitter:image' content={imageUrl} />
+
+    <!-- Theme Initialization (runs before paint to avoid flash) -->
+    <script is:inline>
+      (() => {
+        try {
+          const storageKey = 'pras-theme';
+          const savedTheme = localStorage.getItem(storageKey);
+          const prefersDark = window.matchMedia(
+            '(prefers-color-scheme: dark)',
+          ).matches;
+          const theme = savedTheme ?? (prefersDark ? 'dark' : 'light');
+
+          document.documentElement.dataset.theme = theme;
+
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute(
+              'content',
+              theme === 'dark' ? '#0f1713' : '#f8f8f5',
+            );
+          }
+        } catch {}
+      })();
+    </script>
+
+    <!-- Feeds & Icons -->
+    <link rel='icon' type='image/svg+xml' href={`${baseUrl}favicon.svg`} />
+    <link
+      rel='alternate'
+      type='application/rss+xml'
+      title={`${site.name} RSS`}
+      href={`${baseUrl}rss.xml`}
+    />
+
+    <!-- Allow pages to inject additional head elements -->
+    <slot name='head' />
+  </head>
+
+  <body>
+    <a class='skip-link' href='#main'>
+      Skip to content
+    </a>
+
+    <Header />
+
+    <main id='main'>
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogCard from '../../../components/BlogCard.astro';
+import { site } from '../../../data/site.js';
+
+const { name: siteName, author } = site;
+const { BASE_URL: rawBaseUrl = '/' } = import.meta.env;
+const baseUrl = rawBaseUrl.endsWith('/') ? rawBaseUrl : `${rawBaseUrl}/`;
+
+const PAGE_SIZE = 3;
+
+export const getStaticPaths = async () => {
+  const pageSize = 3;
+  const allPosts = (
+    await getCollection('blog', ({ data }) => !data.draft)
+  ).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+  const totalPages = Math.ceil(allPosts.length / pageSize);
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+    const page = index + 2;
+    return {
+      params: { page: String(page) },
+      props: {
+        page,
+        posts: allPosts.slice((page - 1) * pageSize, page * pageSize),
+        totalPages,
+      },
+    };
+  });
+};
+
+const { page, posts, totalPages } = Astro.props;
+
+const prevHref = (page === 2) ? `${baseUrl}blog/` : `${baseUrl}blog/page/${page - 1}/`;
+  
+const nextHref = `${baseUrl}blog/page/${page + 1}/`;
+---
+
+<BaseLayout
+  title={`Writing · Page ${page}`}
+  description={`Page ${page} of backend, system design, AI, C++, and problem-solving notes on ${siteName} by ${author}.`}
+>
+  <section class='mx-auto max-w-6xl px-5 pb-20 pt-16'>
+    <p class='text-xs font-bold uppercase tracking-[.18em] text-emerald-800'>
+      The notebook
+    </p>
+    <h1 class='mt-3 text-5xl font-black tracking-tight'>
+      Writing <span class='text-stone-400'>/ {page}</span>
+    </h1>
+
+    <div class='mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
+      {posts.map((post) => (
+        <BlogCard post={post} />
+      ))}
+    </div>
+
+    <nav class='mt-12 flex items-center justify-center gap-3'>
+      <a
+        href={prevHref}
+        class='rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold text-stone-700 transition hover:border-emerald-700 hover:text-emerald-800'
+      >
+        ← Previous
+      </a>
+
+      <span class='rounded-full bg-emerald-800 px-5 py-2 text-sm font-bold text-white'>
+        {page}
+      </span>
+
+      {page < totalPages && (
+        <a
+          href={nextHref}
+          class='rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold text-stone-700 transition hover:border-emerald-700 hover:text-emerald-800'
+        >
+          Next →
+        </a>
+      )}
+    </nav>
+  </section>
+</BaseLayout>

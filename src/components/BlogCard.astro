@@ -1,0 +1,59 @@
+---
+const { post } = Astro.props;
+const { title, description, cover, coverAlt, category, pubDate, tags = [] } = post.data;
+
+const base = import.meta.env.BASE_URL;
+const postUrl = `${base}blog/${post.id}/`;
+const coverUrl = cover.startsWith('http')
+  ? cover
+  : `${base}${cover.replace(/^\//, '')}`;
+
+const formattedDate = pubDate.toLocaleDateString('en', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+---
+
+<article class='group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-200/60'>
+  <a href={postUrl} class='block overflow-hidden bg-emerald-50'>
+    <img
+      src={coverUrl}
+      alt={coverAlt}
+      width='900'
+      height='560'
+      loading='lazy'
+      decoding='async'
+      class='aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.03]'
+    />
+  </a>
+
+  <div class='flex flex-1 flex-col p-6'>
+    <div class='flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-emerald-800'>
+      <span>{category}</span>
+      <span class='h-1 w-1 rounded-full bg-stone-300'></span>
+      <time datetime={pubDate.toISOString()}>{formattedDate}</time>
+    </div>
+
+    <h3 class='mt-4 text-xl font-bold leading-snug tracking-tight text-stone-900'>
+      <a class='hover:text-emerald-800' href={postUrl}>
+        {title}
+      </a>
+    </h3>
+
+    <p class='mt-3 line-clamp-3 text-sm leading-7 text-stone-600'>
+      {description}
+    </p>
+
+    <div class='mt-auto flex flex-wrap gap-2 pt-5'>
+      {tags.slice(0, 3).map((tag) => (
+        <a
+          href={`${base}tags/${tag.toLowerCase()}/`}
+          class='rounded-full bg-stone-100 px-3 py-1 text-xs text-stone-600 hover:bg-emerald-50'
+        >
+          #{tag}
+        </a>
+      ))}
+    </div>
+  </div>
+</article>

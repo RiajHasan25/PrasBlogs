@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://riajhasan25.github.io/prasblogs/sitemap-index.xml
