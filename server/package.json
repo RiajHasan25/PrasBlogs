@@ -1,0 +1,27 @@
+{
+  "name": "prasblogs-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pra'sBlogs REST API using Express, MongoDB, and CommonJS.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "author": "Riaj Hasan Pranto",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.5.2",
+    "helmet": "^8.2.0",
+    "mongoose": "^8.11.0",
+    "morgan": "^1.10.1",
+    "validator": "^13.15.35",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

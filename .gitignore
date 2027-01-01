@@ -7,4 +7,3 @@ dist/
 server/.env
 coverage/
 .DS_Store
-/server
